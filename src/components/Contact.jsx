@@ -30,7 +30,10 @@ const emptyForm = {
 };
 
 async function requestCaptcha() {
-  const response = await fetch("/api/contact", { cache: "no-store" });
+  const cacheKey = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const response = await fetch(`/api/contact?t=${cacheKey}`, {
+    cache: "no-store",
+  });
   const result = await response.json();
 
   if (!response.ok) {
@@ -342,7 +345,7 @@ export default function Contact() {
               <div>
                 <h3 className="font-semibold text-[#1E1E1E]">Security check</h3>
                 <p className="text-sm text-[#4A4033]">
-                  Enter the 6 mixed-case letters and numbers shown.
+                  Enter the 6 letters and numbers shown.
                 </p>
               </div>
               <button
@@ -359,9 +362,9 @@ export default function Contact() {
               </button>
             </div>
 
-            <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-end">
+            <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
               <div
-                className="flex min-h-[112px] items-center justify-center overflow-hidden rounded-xl border border-[#C08A3E]/30 bg-white px-2 md:w-[40%] md:shrink-0 lg:w-[38%]"
+                className="flex h-[112px] items-center justify-center overflow-hidden md:w-[40%] md:shrink-0 lg:w-[38%]"
                 aria-label="CAPTCHA image"
               >
                 {captcha ? (

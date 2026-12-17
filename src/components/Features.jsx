@@ -4,22 +4,22 @@ const features = [
   {
     title: "AI Stone Identifier",
     text: "Scan or take a photo of any rock and get instant, detailed information about it. Perfect for hikers, collectors, and the curious.",
-    image: "/home-images/AI-Stone-Identifier.png",
+    image: "/home-images/AIStoneIdentifier.png",
   },
   {
     title: "AI Chat",
     text: "Got a question? Ask about a stone's value, care, or meaning and get clear answers anytime, no googling through 10 tabs.",
-    image: "/home-images/AI-Chat.png",
+    image: "/home-images/AIChat.png",
   },
   {
     title: "Stone Detector",
     text: "Check if a stone is genuine or a metal imitation in seconds. Perfect for jewelry buyers who want to avoid costly fakes.",
-    image: "/home-images/Stone-Detector.png",
+    image: "/home-images/StoneDetector.png",
   },
   {
     title: "Zodiac Stones",
     text: "Find stones that match your zodiac sign and learn what each one is believed to bring. Perfect for gifts and astrology fans.",
-    image: "/home-images/Zodiac-Stons.png",
+    image: "/home-images/ZodiacStones.png",
   },
 ];
 
