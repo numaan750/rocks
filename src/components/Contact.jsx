@@ -46,7 +46,7 @@ async function requestCaptcha() {
   };
 }
 
-export default function Contact() {
+export default function Contact({ sectionId = "contact", copy }) {
   const [form, setForm] = useState(emptyForm);
   const [captcha, setCaptcha] = useState(null);
   const [captchaInput, setCaptchaInput] = useState("");
@@ -64,11 +64,8 @@ export default function Contact() {
     let errorMessage = "";
     try {
       nextCaptcha = await requestCaptcha();
-    } catch (error) {
-      errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Could not load the security check. Please try again.";
+    } catch {
+      errorMessage = copy.captchaLoadError;
     }
 
     setCaptcha(nextCaptcha);
@@ -78,7 +75,7 @@ export default function Contact() {
     setCaptchaSuccess("");
     setCaptchaError(errorMessage);
     setCaptchaLoading(false);
-  }, []);
+  }, [copy.captchaLoadError]);
 
   useEffect(() => {
     let active = true;
@@ -89,14 +86,10 @@ export default function Contact() {
         setCaptcha(result);
         setCaptchaError("");
       })
-      .catch((error) => {
+      .catch(() => {
         if (!active) return;
         setCaptcha(null);
-        setCaptchaError(
-          error instanceof Error
-            ? error.message
-            : "Could not load the security check. Please try again.",
-        );
+        setCaptchaError(copy.captchaLoadError);
       })
       .finally(() => {
         if (active) setCaptchaLoading(false);
@@ -105,7 +98,7 @@ export default function Contact() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [copy.captchaLoadError]);
 
   function refreshCaptcha() {
     setCaptchaLoading(true);
@@ -144,20 +137,18 @@ export default function Contact() {
 
       if (!response.ok) {
         if (result.refreshCaptcha) refreshCaptcha();
-        throw new Error(result.error || "The security code could not be verified.");
+        throw new Error(
+          result.refreshCaptcha ? copy.captchaExpired : copy.captchaIncorrect,
+        );
       }
 
       setCaptchaVerified(true);
       setCaptchaVerificationToken(result.verificationToken || "");
-      setCaptchaSuccess("Code verified. You can now send your message.");
-    } catch (error) {
+      setCaptchaSuccess(copy.captchaSuccess);
+    } catch {
       setCaptchaVerified(false);
       setCaptchaVerificationToken("");
-      setCaptchaError(
-        error instanceof Error
-          ? error.message
-          : "The security code could not be verified. Please try again.",
-      );
+      setCaptchaError(copy.captchaVerifyError);
     }
   }
 
@@ -183,22 +174,19 @@ export default function Contact() {
 
       if (!response.ok) {
         if (result.refreshCaptcha) refreshCaptcha();
-        throw new Error(result.error || "Your message could not be sent.");
+        throw new Error(copy.submitError);
       }
 
       setForm(emptyForm);
       setFormStatus({
         type: "success",
-        message: "Thanks for reaching out. Your message has been sent.",
+        message: copy.successStatus,
       });
       refreshCaptcha();
-    } catch (error) {
+    } catch {
       setFormStatus({
         type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Your message could not be sent. Please try again.",
+        message: copy.submitError,
       });
     } finally {
       setSubmitting(false);
@@ -207,18 +195,17 @@ export default function Contact() {
 
   return (
     <section
-      id="contact"
+      id={sectionId || undefined}
       className="mycontainer mx-auto scroll-mt-28 py-10 sm:py-14"
     >
       <div className="grid grid-cols-1 gap-10 xl:grid-cols-2 lg:items-center lg:gap-16">
         <div>
           <h2 className="text-4xl font-bold leading-tight text-black lg:text-5xl">
-            Contact Us
+            {copy.title}
           </h2>
 
           <p className="mt-4 max-w-md text-lg font-medium leading-8 text-black lg:text-[22px] lg:leading-9">
-            We are committed to processing the information in order to contact
-            you and talk about your project.
+            {copy.intro}
           </p>
 
           <ul className="mt-8 flex flex-col gap-6 lg:mt-10">
@@ -243,14 +230,13 @@ export default function Contact() {
               <LuCheck aria-hidden="true" className="h-8 w-8" strokeWidth={3} />
             </div>
             <p className="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-[#9A5C0B]">
-              Message received
+              {copy.successEyebrow}
             </p>
             <h3 className="mt-2 text-2xl font-bold text-[#1E1E1E] sm:text-3xl">
-              Thank you for reaching out!
+              {copy.successTitle}
             </h3>
             <p className="mt-3 max-w-md text-base leading-7 text-[#4A4033] sm:text-lg">
-              Your message has been sent successfully. Our team will get back
-              to you as soon as possible.
+              {copy.successMessage}
             </p>
           </div>
         ) : (
@@ -263,7 +249,7 @@ export default function Contact() {
               htmlFor="fullName"
               className="mb-2 block text-base font-semibold text-black lg:text-lg"
             >
-              Full Name
+              {copy.fullName}
             </label>
             <input
               id="fullName"
@@ -274,7 +260,7 @@ export default function Contact() {
               required
               value={form.fullName}
               onChange={handleFieldChange}
-              placeholder="Your full name"
+              placeholder={copy.fullNamePlaceholder}
               className={`${fieldClass} h-12 rounded-[14px]`}
             />
           </div>
@@ -284,7 +270,7 @@ export default function Contact() {
               htmlFor="email"
               className="mb-2 block text-base font-semibold text-black lg:text-lg"
             >
-              Email
+              {copy.email}
             </label>
             <input
               id="email"
@@ -295,7 +281,7 @@ export default function Contact() {
               required
               value={form.email}
               onChange={handleFieldChange}
-              placeholder="you@example.com"
+              placeholder={copy.emailPlaceholder}
               className={`${fieldClass} h-12 rounded-[14px]`}
             />
           </div>
@@ -305,7 +291,7 @@ export default function Contact() {
               htmlFor="phone"
               className="mb-2 block text-base font-semibold text-black lg:text-lg"
             >
-              Phone Number
+              {copy.phone}
             </label>
             <input
               id="phone"
@@ -316,7 +302,7 @@ export default function Contact() {
               required
               value={form.phone}
               onChange={handleFieldChange}
-              placeholder="Your phone number"
+              placeholder={copy.phonePlaceholder}
               className={`${fieldClass} h-12 rounded-[14px]`}
             />
           </div>
@@ -326,7 +312,7 @@ export default function Contact() {
               htmlFor="message"
               className="mb-2 block text-base font-semibold text-black lg:text-lg"
             >
-              Message
+              {copy.message}
             </label>
             <textarea
               id="message"
@@ -335,7 +321,7 @@ export default function Contact() {
               required
               value={form.message}
               onChange={handleFieldChange}
-              placeholder="How can we help?"
+              placeholder={copy.messagePlaceholder}
               className={`${fieldClass} h-36 resize-none rounded-3xl py-3`}
             />
           </div>
@@ -343,16 +329,18 @@ export default function Contact() {
           <div className="rounded-2xl border border-[#C08A3E]/40 bg-[#FFF9EC] p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="font-semibold text-[#1E1E1E]">Security check</h3>
+                <h3 className="font-semibold text-[#1E1E1E]">
+                  {copy.securityCheck}
+                </h3>
                 <p className="text-sm text-[#4A4033]">
-                  Enter the 6 letters and numbers shown.
+                  {copy.securityInstruction}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={refreshCaptcha}
                 disabled={captchaLoading}
-                aria-label="Get a new security code"
+                aria-label={copy.newCode}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#C08A3E] text-[#8A5208] transition-colors hover:bg-[#C08A3E]/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <LuRefreshCw
@@ -373,19 +361,19 @@ export default function Contact() {
                     width={360}
                     height={112}
                     unoptimized
-                    alt="Visual security code"
+                    alt={copy.captchaAlt}
                     className="h-[112px] w-full max-w-[360px] object-contain"
                   />
                 ) : (
                   <span className="px-4 text-sm text-[#4A4033]">
-                    {captchaLoading ? "Loading code..." : "Code unavailable"}
+                    {captchaLoading ? copy.loadingCode : copy.unavailableCode}
                   </span>
                 )}
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <label htmlFor="captchaCode" className="text-sm font-semibold">
-                  Security code
+                  {copy.securityCode}
                 </label>
                 <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
                   <input
@@ -400,7 +388,7 @@ export default function Contact() {
                       setCaptchaSuccess("");
                       setCaptchaError("");
                     }}
-                    placeholder="Enter code"
+                    placeholder={copy.codePlaceholder}
                     autoComplete="off"
                     autoCapitalize="off"
                     spellCheck="false"
@@ -415,7 +403,7 @@ export default function Contact() {
                     className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1E1E1E] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {captchaVerified && <LuCheck aria-hidden="true" className="h-4 w-4" />}
-                    {captchaVerified ? "Verified" : "Verify code"}
+                    {captchaVerified ? copy.verified : copy.verifyCode}
                   </button>
                 </div>
               </div>
@@ -441,7 +429,7 @@ export default function Contact() {
             disabled={!canSubmit}
             className="mt-1 h-12 w-fit cursor-pointer rounded-[14px] bg-gradient-to-r from-[#C08A3E] to-[#B16B09] px-8 text-base font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 lg:text-lg"
           >
-            {submitting ? "Sending..." : "Send Message"}
+            {submitting ? copy.sending : copy.sendMessage}
           </button>
 
           {formStatus?.type === "error" && (

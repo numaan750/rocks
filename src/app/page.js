@@ -1,12 +1,25 @@
-import Main from '@/components/Main'
-import React from 'react'
+import Main from "@/components/Main";
+import { getHomeLocale } from "@/content/home-locales";
+import {
+  createHomeStructuredData,
+  getHomeMetadata,
+} from "@/lib/home-seo";
 
-const page = () => {
+export const metadata = getHomeMetadata("us");
+
+export default function HomePage() {
+  const locale = getHomeLocale("us");
+  const structuredData = createHomeStructuredData("us");
+
   return (
-    <div>
-      <Main />
-    </div>
-  )
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Main locale={locale} />
+    </>
+  );
 }
-
-export default page

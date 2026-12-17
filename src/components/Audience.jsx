@@ -23,27 +23,31 @@ const audiences = [
   },
 ];
 
-export default function Audience() {
+export default function Audience({ section, items }) {
   return (
     <section className="mycontainer mx-auto py-10 text-center sm:py-14">
       <h2 className="mx-auto max-w-4xl text-3xl font-semibold leading-tight text-black sm:text-4xl lg:text-5xl">
-        Built for Everyone Who <span className="text-[#C08A3E]">Loves</span>{" "}
-        Stones
+        {section.titleLead}{" "}
+        <span className="text-[#C08A3E]">
+          {section.titleHighlight}
+        </span>
       </h2>
 
       <p className="mx-auto mt-4 max-w-3xl text-base text-black sm:text-lg lg:text-xl">
-        Practical tools for every kind of stone lover, from trail explorers to
-        everyday buyers.
+        {section.subtitle}
       </p>
 
       <div className="mt-10 grid grid-cols-1 gap-6 text-left sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:items-start">
-        {audiences.map((item, index) => (
+        {items.map((item, index) => (
           <a
             key={item.title}
             href="https://apps.apple.com/pk/app/rock-identifier-stonify/id6767109268"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open ${item.title} in the App Store`}
+            aria-label={section.openAppAria.replace(
+              "{audience}",
+              item.title,
+            )}
             className={`block rounded-[22px] border border-[#C08A3E] p-4 lg:rounded-[22px] ${
               index % 2 === 1 ? "lg:mt-[60px]" : ""
             }`}
@@ -53,6 +57,7 @@ export default function Audience() {
               alt={item.title}
               width={468}
               height={468}
+              sizes="(max-width: 639px) 82vw, (max-width: 1023px) 41vw, 21vw"
               className="aspect-square w-full rounded-[22px] object-cover"
             />
             <h3 className="mt-5 text-xl font-semibold text-black lg:text-[22px]">

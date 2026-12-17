@@ -1,14 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import HomeSectionLink from "./HomeSectionLink";
-
-const footerLinks = [
-  { label: "Privacy policy", href: "/privacy-policy" },
-  { label: "Terms and conditions", href: "/terms-and-conditions" },
-  { label: "About", href: "/about" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contact", sectionId: "contact" },
-];
+import { usePathname } from "next/navigation";
+import {
+  getHomeLocaleFromPath,
+  getSiteChrome,
+} from "@/content/site-chrome";
 
 function AppleIcon() {
   return (
@@ -23,28 +22,38 @@ function AppleIcon() {
   );
 }
 
-export default function Footer({ homePath = "/" }) {
+export default function Footer() {
+  const pathname = usePathname();
+  const locale = getSiteChrome(getHomeLocaleFromPath(pathname));
+  const homePath = locale.path;
+  const footerLinks = [
+    { label: locale.footer.privacy, href: "/privacy-policy" },
+    { label: locale.footer.terms, href: "/terms-and-conditions" },
+    { label: locale.footer.about, href: "/about" },
+    { label: locale.footer.blog, href: "/blog" },
+    { label: locale.footer.contact, sectionId: "contact" },
+  ];
+
   return (
-    <footer>
+    <footer lang={locale.language} dir={locale.direction ?? "ltr"}>
       <div className="relative z-10 -mb-20 md:-mb-28">
         <div className="mycontainer relative mx-auto">
           <div className="flex flex-col items-center rounded-[40px] bg-[#D5A25A] px-6 py-10 text-center md:rounded-[64px] md:py-14">
             <h2 className="text-3xl font-extrabold text-[#1E1E1E] sm:text-4xl lg:text-5xl">
-              Curious about a rock you found?
+              {locale.footer.title}
             </h2>
             <p className="mt-4 max-w-3xl text-base text-[#333333] sm:text-lg lg:text-xl">
-              Identify rocks and gemstones, explore their unique features, and
-              learn more with Rock Identifier.
+              {locale.footer.description}
             </p>
             <a
             href="https://apps.apple.com/pk/app/rock-identifier-stonify/id6767109268"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Get the Rock Identifier app on the App Store"
+            aria-label={locale.footer.appCtaAria}
             className="inline-flex mt-4 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#B16B09] to-[#C08A3E] px-3 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-85 min-[400px]:px-5 sm:text-base"
           >
             <AppleIcon className="h-5 w-5" />
-            <span>Get the App</span>
+            <span>{locale.footer.appCta}</span>
           </a>
           </div>
         </div>
@@ -63,6 +72,7 @@ export default function Footer({ homePath = "/" }) {
               alt=""
               width={70}
               height={70}
+              sizes="70px"
               className="h-[70px] w-[70px]"
             />
           </HomeSectionLink>
@@ -100,7 +110,7 @@ export default function Footer({ homePath = "/" }) {
           </ul>
 
           <p className="mt-8 max-w-sm text-sm sm:text-base">
-            © 2026 Rock Identifier. All rights reserved.
+            © 2026 Rock Identifier. {locale.footer.copyright}
           </p>
         </div>
       </div>

@@ -3,31 +3,8 @@
 import { useState } from "react";
 import { LuChevronDown } from "react-icons/lu";
 
-const faqs = [
-  {
-    question: "How accurate is the AI Rock Identifier?",
-    answer:
-      "The AI compares your photo against a large database of rocks and minerals and gives you the closest matches. Clear, well-lit photos give the best results, and you can always scan again from a different angle.",
-  },
-  {
-    question: "How does the Stone Detector verify if a stone is real?",
-    answer:
-      "The Stone Detector checks your stone for the signs that separate natural stones from metal imitations, so you can spot suspicious pieces before you buy.",
-  },
-  {
-    question: "Can I save the rocks I scan?",
-    answer:
-      "Yes. Every scan can be saved to your personal stone vault, so you can come back to your finds and organize them anytime.",
-  },
-  {
-    question: "What is included in Rock Identifier Pro?",
-    answer:
-      "Pro unlocks the full set of tools in the app, including unlimited scans, the Stone Detector, AI Chat, and zodiac stone guides.",
-  },
-];
-
-export default function Faqs() {
-  const [openIndex, setOpenIndex] = useState(null);
+export default function Faqs({ section, items }) {
+  const [openIndex, setOpenIndex] = useState(0);
 
   function toggle(index) {
     setOpenIndex(openIndex === index ? null : index);
@@ -36,15 +13,15 @@ export default function Faqs() {
   return (
     <section className="mycontainer mx-auto py-10 text-center sm:py-14">
       <h2 className="mx-auto max-w-4xl text-3xl font-semibold leading-tight text-black sm:text-4xl lg:text-5xl">
-        Frequently Asked Questions
+        {section.title}
       </h2>
 
       <p className="mx-auto mt-4 max-w-3xl text-base text-black sm:text-lg lg:text-xl">
-        Quick answers to common questions about scanning, stone checks, and Pro.
+        {section.subtitle}
       </p>
 
       <div className="mt-8 flex flex-col gap-4 text-left lg:mt-12 sm:mx-auto sm:max-w-[1000px]">
-        {faqs.map((faq, index) => {
+        {items.map((faq, index) => {
           const isOpen = openIndex === index;
 
           return (

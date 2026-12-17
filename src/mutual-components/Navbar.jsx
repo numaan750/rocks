@@ -9,15 +9,10 @@ import {
   pendingHomeSectionKey,
   scrollToHomeSection,
 } from "./sectionNavigation";
-
-const navLinks = [
-  { label: "Home", sectionId: "home" },
-  { label: "Features", sectionId: "features" },
-  { label: "About", href: "/about" },
-  { label: "Discover", sectionId: "discover" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contact", sectionId: "contact" },
-];
+import {
+  getHomeLocaleFromPath,
+  getSiteChrome,
+} from "@/content/site-chrome";
 
 function AppleIcon({ className = "" }) {
   return (
@@ -32,11 +27,26 @@ function AppleIcon({ className = "" }) {
   );
 }
 
-export default function Navbar({ homePath = "/" }) {
+export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
+  const locale = getSiteChrome(getHomeLocaleFromPath(pathname));
+  const homePath = locale.path;
+  const navLinks = [
+    { label: locale.navigation.home, sectionId: "home" },
+    { label: locale.navigation.features, sectionId: "features" },
+    { label: locale.navigation.about, href: "/about" },
+    { label: locale.navigation.discover, sectionId: "discover" },
+    { label: locale.navigation.blog, href: "/blog" },
+    { label: locale.navigation.contact, sectionId: "contact" },
+  ];
+
+  useEffect(() => {
+    document.documentElement.lang = locale.language;
+    document.documentElement.dir = locale.direction ?? "ltr";
+  }, [locale.direction, locale.language]);
 
   useEffect(() => {
     let previousScrollY = window.scrollY;
@@ -123,6 +133,8 @@ export default function Navbar({ homePath = "/" }) {
   return (
     <header
       data-site-navbar
+      lang={locale.language}
+      dir={locale.direction ?? "ltr"}
       className={`fixed inset-x-0 top-0 z-50 pt-4 transition-transform duration-300 ease-in-out ${
         navVisible ? "translate-y-0" : "-translate-y-full"
       }`}
@@ -132,7 +144,11 @@ export default function Navbar({ homePath = "/" }) {
           <button
             type="button"
             onClick={() => setOpen((isOpen) => !isOpen)}
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={
+              open
+                ? locale.navigation.closeMenu
+                : locale.navigation.openMenu
+            }
             aria-expanded={open}
             aria-controls="mobile-navigation"
             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1E1E1E] transition-colors hover:bg-[#C08A3E]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B16B09] xl:hidden"
@@ -150,7 +166,7 @@ export default function Navbar({ homePath = "/" }) {
           <button
             type="button"
             onClick={() => handleSectionNavigation("home")}
-            aria-label="Rock Identifier home"
+            aria-label={locale.navigation.homeAria}
             className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#1E1E1E] min-[480px]:absolute min-[480px]:left-1/2 min-[480px]:-translate-x-1/2 xl:static xl:translate-x-0"
           >
             <Image
@@ -158,6 +174,7 @@ export default function Navbar({ homePath = "/" }) {
               alt="Rock-Identifier"
               width={50}
               height={50}
+              sizes="44px"
               className="h-11 w-11 shrink-0 scale-[1.2] object-contain"
             />
             <span className="hidden min-[390px]:inline sm:text-base">
@@ -177,11 +194,11 @@ export default function Navbar({ homePath = "/" }) {
             href="https://apps.apple.com/pk/app/rock-identifier-stonify/id6767109268"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Get the Rock Identifier app on the App Store"
+            aria-label={locale.navigation.appCtaAria}
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#B16B09] to-[#C08A3E] px-3 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-85 min-[400px]:px-5 sm:text-base"
           >
             <AppleIcon className="h-5 w-5" />
-            <span>Get the App</span>
+            <span>{locale.navigation.appCta}</span>
           </a>
         </div>
 

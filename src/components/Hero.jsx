@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { scrollToHomeSection } from "../mutual-components/sectionNavigation";
+import { appStoreUrl } from "@/content/home";
 
 function AppleIcon() {
   return (
@@ -20,7 +21,7 @@ function AppleIcon() {
   );
 }
 
-export default function Hero() {
+export default function Hero({ copy }) {
   return (
     <section
       id="home"
@@ -28,32 +29,31 @@ export default function Hero() {
     >
       <div className="w-full min-[1025px]:w-1/2">
         <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-black sm:text-5xl lg:text-6xl">
-          <span className="text-[#C08A3E]">Discover</span> the World of Rocks
-          with AI
+          <span className="text-[#C08A3E]">{copy.titleLead}</span>{" "}
+          {copy.titleRest}
         </h1>
 
         <p className="mt-6 max-w-xl text-base leading-7 text-gray-700 sm:text-lg sm:leading-8">
-          Identify rocks and gemstones, explore their unique characteristics,
-          and uncover fascinating details with the power of AI.
+          {copy.intro}
         </p>
 
         <div className="mt-7 flex flex-wrap gap-4">
           <button
             type="button"
-            onClick={() => scrollToHomeSection("discover")}
+            onClick={() => scrollToHomeSection("features")}
             className="rounded-full bg-gradient-to-b from-[#B16B09] to-[#C08A3E] px-6 py-3 font-semibold text-white transition-colors hover:bg-amber-50"
           >
-            Exploring Features
+            {copy.featuresCta}
           </button>
           <a
-            href="https://apps.apple.com/pk/app/rock-identifier-stonify/id6767109268"
+            href={appStoreUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download Rock Identifier on the App Store"
+            aria-label={copy.appCtaAria}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 font-bold border border-[#C08A3E] bg-gradient-to-b from-[#B16B09] to-[#C08A3E] bg-clip-text text-transparent shadow-sm transition-opacity hover:opacity-85"
           >
             <AppleIcon />
-            <span>Discover Our App</span>
+            <span>{copy.appCta}</span>
           </a>
         </div>
       </div>
@@ -61,10 +61,11 @@ export default function Hero() {
       <div className="w-full min-[1025px]:w-1/2">
         <Image
           src="/home-images/Discover-the-World-of-Rocks-with-AI.png"
-          alt="A phone displaying a spoken-audio waveform"
-          width={1000}
-          height={800}
-          priority
+          alt={copy.imageAlt}
+          width={1072}
+          height={949}
+          preload
+          fetchPriority="high"
           className="h-auto w-full object-contain"
           sizes="(min-width: 1025px) 50vw, 95vw"
         />

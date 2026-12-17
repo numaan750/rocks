@@ -119,8 +119,8 @@ export default function BlogPost({ post, relatedPosts }) {
                     alt={post.imageAlt}
                     width={post.imageWidth}
                     height={post.imageHeight}
-                    unoptimized
-                    priority
+                    preload
+                    fetchPriority="high"
                     sizes="(max-width: 1024px) 90vw, 65vw"
                     className="block h-auto max-h-[560px] w-full object-cover"
                   />

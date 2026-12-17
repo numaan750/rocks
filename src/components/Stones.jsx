@@ -1,28 +1,20 @@
 import Image from "next/image";
 
-const stones = [
-  { name: "Ruby Stone", image: "/home-images/Ruby-Stone.jpg" },
-  { name: "Gemstone", image: "/home-images/Gemstone.jpg" },
-  { name: "Aquarius", image: "/home-images/Aquarius.jpg" },
-  { name: "Gemini", image: "/home-images/Gemini.jpg" },
-  { name: "Libra", image: "/home-images/Libra.jpg" },
-  { name: "Virgo", image: "/home-images/Virgo.jpg" },
-];
-
-export default function Stones() {
+export default function Stones({ section, items }) {
   return (
     <section id="discover" className="mycontainer mx-auto scroll-mt-28 py-10 text-center sm:py-14">
       <h2 className="mx-auto max-w-4xl text-3xl font-semibold leading-tight text-black sm:text-4xl lg:text-5xl">
-        <span className="text-[#C08A3E]">Explore</span> Rare & Popular Stones
+        <span className="text-[#C08A3E]">{section.titleLead}</span>{" "}
+        {section.titleTail}
       </h2>
 
       <p className="mx-auto mt-4 max-w-3xl text-base text-black sm:text-lg lg:text-xl">
-        Browse our extensive database from raw minerals to precious gemstones.
+        {section.subtitle}
       </p>
 
       <div className="mt-10 overflow-hidden lg:mt-14">
         <div className="flex w-max animate-marquee">
-          {[...stones, ...stones].map((stone, index) => (
+          {[...items, ...items].map((stone, index) => (
             <div
               key={`${stone.name}-${index}`}
               className="relative mr-4 aspect-square w-40 shrink-0 overflow-hidden rounded-[16px] sm:w-[190px]"

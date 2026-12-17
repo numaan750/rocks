@@ -16,7 +16,6 @@ export default function BlogCard({ post }) {
               alt={post.imageAlt}
               width={post.imageWidth}
               height={post.imageHeight}
-              unoptimized
               sizes="(max-width: 640px) 90vw, (max-width: 1280px) 45vw, 30vw"
               className="aspect-[16/9] w-full rounded-[18px] object-cover"
             />

@@ -16,6 +16,14 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+Set the public production origin so canonical, Open Graph, and Twitter image
+URLs resolve to the custom domain. Vercel's production URL is used
+automatically when this value is omitted:
+
+```env
+SITE_URL=https://your-rock-identifier-domain.com
+```
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
