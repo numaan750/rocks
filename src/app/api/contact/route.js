@@ -1,58 +1,108 @@
-import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  randomBytes,
+  randomInt,
+  timingSafeEqual,
+} from "node:crypto";
 import nodemailer from "nodemailer";
 import sharp from "sharp";
 
 const alphabet =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-const captchaChallenges = new Map();
 const captchaLifetimeMs = 10 * 60 * 1000;
 const captchaColors = ["#B16B09", "#C08A3E", "#1E1E1E", "#8A5208"];
 
 function createCaptchaSvg(code) {
-  const noise = Array.from({ length: 7 }, () => {
-    const startX = randomInt(0, 250);
-    const startY = randomInt(0, 82);
-    const endX = randomInt(0, 250);
-    const endY = randomInt(0, 82);
-    const controlX = randomInt(0, 250);
-    const controlY = randomInt(0, 82);
+  const noise = Array.from({ length: 5 }, () => {
+    const startX = randomInt(0, 300);
+    const startY = randomInt(12, 84);
+    const endX = randomInt(0, 300);
+    const endY = randomInt(12, 84);
+    const controlX = randomInt(60, 240);
+    const controlY = randomInt(10, 86);
     const color = captchaColors[randomInt(0, captchaColors.length)];
 
-    return `<path d="M${startX} ${startY} Q${controlX} ${controlY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.4" opacity="0.35"/>`;
+    return `<path d="M${startX} ${startY} Q${controlX} ${controlY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1" opacity="0.16"/>`;
   }).join("");
 
   const letters = Array.from(code, (character, index) => {
-    const x = 25 + index * 40;
-    const angle = randomInt(-13, 14);
+    const x = 27 + index * 48;
+    const y = randomInt(42, 50);
+    const angle = randomInt(-8, 9);
     const color = captchaColors[randomInt(0, captchaColors.length)];
 
-    return `<text x="${x}" y="43" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="700" fill="${color}" transform="rotate(${angle} ${x} 43)">${character}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="${color}" stroke="#FFFFFF" stroke-width="0.4" paint-order="stroke" transform="rotate(${angle} ${x} ${y})">${character}</text>`;
   }).join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="82" viewBox="0 0 250 82">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="96" viewBox="0 0 300 96">
     <defs>
       <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#FFF3C4"/>
+        <stop offset="0%" stop-color="#FFF8DA"/>
         <stop offset="100%" stop-color="#FFFFFF"/>
       </linearGradient>
     </defs>
-    <rect width="250" height="82" rx="14" fill="url(#background)"/>
+    <rect width="300" height="96" rx="14" fill="url(#background)" stroke="#E8D8B5" stroke-width="1"/>
     ${noise}
     ${letters}
   </svg>`;
 }
 
-function cleanupChallenges() {
-  const now = Date.now();
+function getCaptchaSecret() {
+  return (
+    process.env.CAPTCHA_SECRET?.trim() ||
+    process.env.APP_PASSWORD?.trim() ||
+    "change-this-captcha-secret"
+  );
+}
 
-  for (const [challengeId, challenge] of captchaChallenges) {
-    if (challenge.expiresAt <= now) captchaChallenges.delete(challengeId);
+function signCaptchaPayload(payload) {
+  const encodedPayload = Buffer.from(JSON.stringify(payload)).toString(
+    "base64url",
+  );
+  const signature = createHmac("sha256", getCaptchaSecret())
+    .update(encodedPayload)
+    .digest("base64url");
+
+  return `${encodedPayload}.${signature}`;
+}
+
+function readCaptchaPayload(challengeId) {
+  if (typeof challengeId !== "string") return null;
+
+  const separator = challengeId.lastIndexOf(".");
+  if (separator <= 0) return null;
+
+  const encodedPayload = challengeId.slice(0, separator);
+  const signature = challengeId.slice(separator + 1);
+  const expectedSignature = createHmac("sha256", getCaptchaSecret())
+    .update(encodedPayload)
+    .digest("base64url");
+  const signatureBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expectedSignature);
+
+  if (
+    signatureBuffer.length !== expectedBuffer.length ||
+    !timingSafeEqual(signatureBuffer, expectedBuffer)
+  ) {
+    return null;
   }
 
-  while (captchaChallenges.size >= 1000) {
-    const oldestChallengeId = captchaChallenges.keys().next().value;
-    if (!oldestChallengeId) break;
-    captchaChallenges.delete(oldestChallengeId);
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encodedPayload, "base64url").toString("utf8"),
+    );
+
+    if (
+      !payload ||
+      typeof payload.expiresAt !== "number" ||
+      typeof payload.nonce !== "string"
+    ) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
   }
 }
 
@@ -89,9 +139,6 @@ function matchesCaptcha(answer, submittedCode) {
 
 export async function GET() {
   try {
-    cleanupChallenges();
-
-    const challengeId = randomBytes(24).toString("hex");
     const answer = Array.from(
       { length: 6 },
       () => alphabet[randomInt(0, alphabet.length)],
@@ -99,12 +146,10 @@ export async function GET() {
     const image = await sharp(Buffer.from(createCaptchaSvg(answer)))
       .png()
       .toBuffer();
-
-    captchaChallenges.set(challengeId, {
+    const challengeId = signCaptchaPayload({
       answer,
-      attempts: 0,
       expiresAt: Date.now() + captchaLifetimeMs,
-      verified: false,
+      nonce: randomBytes(24).toString("hex"),
     });
 
     return Response.json(
@@ -138,7 +183,6 @@ export async function POST(request) {
 
     if (
       typeof challengeId !== "string" ||
-      !/^[a-f0-9]{48}$/.test(challengeId) ||
       typeof code !== "string" ||
       code.length !== 6
     ) {
@@ -148,10 +192,14 @@ export async function POST(request) {
       );
     }
 
-    const challenge = captchaChallenges.get(challengeId);
+    const challenge = readCaptchaPayload(challengeId);
 
-    if (!challenge || challenge.expiresAt <= Date.now()) {
-      captchaChallenges.delete(challengeId);
+    if (
+      !challenge ||
+      typeof challenge.answer !== "string" ||
+      challenge.answer.length !== 6 ||
+      challenge.expiresAt <= Date.now()
+    ) {
       return Response.json(
         {
           error: "This security code expired. Please load a new one.",
@@ -162,24 +210,23 @@ export async function POST(request) {
     }
 
     if (!matchesCaptcha(challenge.answer, code)) {
-      challenge.attempts += 1;
-      const refreshCaptcha = challenge.attempts >= 5;
-
-      if (refreshCaptcha) captchaChallenges.delete(challengeId);
-
       return Response.json(
         {
-          error: refreshCaptcha
-            ? "Too many incorrect attempts. A new code has been loaded."
-            : "That code does not match. Check the letter case and try again.",
-          refreshCaptcha,
+          error: "That code does not match. Check the letter case and try again.",
+          refreshCaptcha: false,
         },
         { status: 400 },
       );
     }
-
-    challenge.verified = true;
-    return Response.json({ verified: true });
+    const verificationToken = signCaptchaPayload({
+      nonce: challenge.nonce,
+      expiresAt: Date.now() + captchaLifetimeMs,
+      verified: true,
+    });
+    return Response.json({
+      verified: true,
+      verificationToken,
+    });
   }
 
   if (body.action !== "submit") {
@@ -192,6 +239,8 @@ export async function POST(request) {
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const challengeId =
     typeof body.challengeId === "string" ? body.challengeId : "";
+  const verificationToken =
+    typeof body.verificationToken === "string" ? body.verificationToken : "";
 
   if (
     !fullName ||
@@ -208,14 +257,18 @@ export async function POST(request) {
     );
   }
 
-  const challenge = captchaChallenges.get(challengeId);
+  const challenge = readCaptchaPayload(challengeId);
+  const verification = readCaptchaPayload(verificationToken);
 
   if (
     !challenge ||
     challenge.expiresAt <= Date.now() ||
-    !challenge.verified
+    typeof challenge.answer !== "string" ||
+    !verification ||
+    verification.verified !== true ||
+    verification.nonce !== challenge.nonce ||
+    verification.expiresAt <= Date.now()
   ) {
-    captchaChallenges.delete(challengeId);
     return Response.json(
       {
         error: "Please verify a current security code before sending.",
@@ -237,8 +290,6 @@ export async function POST(request) {
       { status: 503 },
     );
   }
-
-  captchaChallenges.delete(challengeId);
 
   const safeName = escapeHtml(fullName);
   const safeEmail = escapeHtml(email);

@@ -48,6 +48,8 @@ export default function Contact() {
   const [captcha, setCaptcha] = useState(null);
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [captchaVerificationToken, setCaptchaVerificationToken] =
+    useState("");
   const [captchaLoading, setCaptchaLoading] = useState(true);
   const [captchaError, setCaptchaError] = useState("");
   const [captchaSuccess, setCaptchaSuccess] = useState("");
@@ -69,6 +71,7 @@ export default function Contact() {
     setCaptcha(nextCaptcha);
     setCaptchaInput("");
     setCaptchaVerified(false);
+    setCaptchaVerificationToken("");
     setCaptchaSuccess("");
     setCaptchaError(errorMessage);
     setCaptchaLoading(false);
@@ -142,9 +145,11 @@ export default function Contact() {
       }
 
       setCaptchaVerified(true);
+      setCaptchaVerificationToken(result.verificationToken || "");
       setCaptchaSuccess("Code verified. You can now send your message.");
     } catch (error) {
       setCaptchaVerified(false);
+      setCaptchaVerificationToken("");
       setCaptchaError(
         error instanceof Error
           ? error.message
@@ -167,6 +172,7 @@ export default function Contact() {
         body: JSON.stringify({
           action: "submit",
           challengeId: captcha.id,
+          verificationToken: captchaVerificationToken,
           ...form,
         }),
       });
@@ -361,11 +367,11 @@ export default function Contact() {
                 {captcha ? (
                   <Image
                     src={captcha.image}
-                    width={250}
-                    height={82}
+                    width={300}
+                    height={96}
                     unoptimized
                     alt="Visual security code"
-                    className="h-[82px] w-full max-w-[250px] object-contain"
+                    className="h-[96px] w-full max-w-[300px] object-contain"
                   />
                 ) : (
                   <span className="px-4 text-sm text-[#4A4033]">
@@ -387,6 +393,7 @@ export default function Contact() {
                     onChange={(event) => {
                       setCaptchaInput(event.target.value.slice(0, 6));
                       setCaptchaVerified(false);
+                      setCaptchaVerificationToken("");
                       setCaptchaSuccess("");
                       setCaptchaError("");
                     }}
