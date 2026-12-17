@@ -13,35 +13,34 @@ const captchaLifetimeMs = 10 * 60 * 1000;
 const captchaColors = ["#B16B09", "#C08A3E", "#1E1E1E", "#8A5208"];
 
 function createCaptchaSvg(code) {
-  const noise = Array.from({ length: 5 }, () => {
-    const startX = randomInt(0, 300);
-    const startY = randomInt(12, 84);
-    const endX = randomInt(0, 300);
-    const endY = randomInt(12, 84);
-    const controlX = randomInt(60, 240);
-    const controlY = randomInt(10, 86);
+  const noise = Array.from({ length: 4 }, () => {
+    const startX = randomInt(0, 360);
+    const startY = randomInt(18, 96);
+    const endX = randomInt(0, 360);
+    const endY = randomInt(18, 96);
+    const controlX = randomInt(70, 290);
+    const controlY = randomInt(16, 98);
     const color = captchaColors[randomInt(0, captchaColors.length)];
 
-    return `<path d="M${startX} ${startY} Q${controlX} ${controlY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1" opacity="0.16"/>`;
+    return `<path d="M${startX} ${startY} Q${controlX} ${controlY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.2" opacity="0.12"/>`;
   }).join("");
 
   const letters = Array.from(code, (character, index) => {
-    const x = 27 + index * 48;
-    const y = randomInt(42, 50);
-    const angle = randomInt(-8, 9);
-    const color = captchaColors[randomInt(0, captchaColors.length)];
+    const x = 32 + index * 58;
+    const y = randomInt(50, 62);
+    const angle = randomInt(-5, 6);
 
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="${color}" stroke="#FFFFFF" stroke-width="0.4" paint-order="stroke" transform="rotate(${angle} ${x} ${y})">${character}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="900" fill="#242424" stroke="#FFFFFF" stroke-width="1" paint-order="stroke" transform="rotate(${angle} ${x} ${y})">${character}</text>`;
   }).join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="96" viewBox="0 0 300 96">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="112" viewBox="0 0 360 112">
     <defs>
       <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#FFF8DA"/>
+        <stop offset="0%" stop-color="#FFF4CA"/>
         <stop offset="100%" stop-color="#FFFFFF"/>
       </linearGradient>
     </defs>
-    <rect width="300" height="96" rx="14" fill="url(#background)" stroke="#E8D8B5" stroke-width="1"/>
+    <rect width="360" height="112" rx="14" fill="url(#background)" stroke="#E2CD9A" stroke-width="1"/>
     ${noise}
     ${letters}
   </svg>`;

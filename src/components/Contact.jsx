@@ -361,17 +361,17 @@ export default function Contact() {
 
             <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-end">
               <div
-                className="flex min-h-[82px] items-center justify-center overflow-hidden rounded-xl border border-[#C08A3E]/30 bg-white px-2 md:w-[40%] md:shrink-0 lg:w-[38%]"
+                className="flex min-h-[112px] items-center justify-center overflow-hidden rounded-xl border border-[#C08A3E]/30 bg-white px-2 md:w-[40%] md:shrink-0 lg:w-[38%]"
                 aria-label="CAPTCHA image"
               >
                 {captcha ? (
                   <Image
                     src={captcha.image}
-                    width={300}
-                    height={96}
+                    width={360}
+                    height={112}
                     unoptimized
                     alt="Visual security code"
-                    className="h-[96px] w-full max-w-[300px] object-contain"
+                    className="h-[112px] w-full max-w-[360px] object-contain"
                   />
                 ) : (
                   <span className="px-4 text-sm text-[#4A4033]">
