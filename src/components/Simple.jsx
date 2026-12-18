@@ -12,7 +12,7 @@ export default function Simple({ copy }) {
         {copy.subtitle}
       </p>
 
-      <div className="mt-10 flex flex-col items-center gap-8 text-left lg:mt-14 sm:flex-row lg:flex-row lg:justify-between lg:gap-8">
+      <div className="mt-10 flex flex-col items-center gap-8 text-left lg:mt-14 lg:flex-row lg:justify-between lg:gap-8">
         <Image
           src="/home-images/Making-Stone-Discovery-Simple-for-Everyone.png"
           alt={copy.imageAlt}
